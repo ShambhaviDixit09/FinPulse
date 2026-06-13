@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: finpulse
+
+  # Disable Docker Compose (not needed since we have manual PostgreSQL config)
+  docker:
+    compose:
+      enabled: false
+
+  # DataSource Configuration - PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5432/SmartBudgeting
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  # JPA/Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+    show-sql: false
+
+  # Flyway Configuration (Optional - for database migrations)
+  flyway:
+    enabled: false
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /finpulse
+
+# JWT configuration
+jwt:
+  secret: "change-this-secret-to-a-secure-value"
+  expiration-seconds: 3600
+
