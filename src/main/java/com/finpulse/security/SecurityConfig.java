@@ -39,7 +39,7 @@ public class SecurityConfig {
             http
                 // Disable CSRF for the auth API endpoints to allow JSON clients to POST without CSRF token.
                 // Adjust this if you plan to use cookies/session authentication for your API clients.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/categories/**"))
             .authorizeHttpRequests(auth -> auth
                 // Allow registration/login endpoints without authentication
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
