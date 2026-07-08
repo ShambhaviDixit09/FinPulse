@@ -17,4 +17,6 @@ public interface ICategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findByUserId(Long userId);
 
     Optional<Category> findByUserIdAndCategoryId(Long userId, Long categoryId);
+
+    void deleteByUserId(Long userId);
 }

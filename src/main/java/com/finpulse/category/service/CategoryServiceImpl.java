@@ -2,7 +2,11 @@ package com.finpulse.category.service;
 
 import com.finpulse.category.dto.CreateCategoryDto;
 import com.finpulse.category.dto.GetAllCategoriesByUserIdDto;
+import com.finpulse.category.dto.UpdateCategoryDto;
 import com.finpulse.category.entity.Category;
+import com.finpulse.category.exception.CategoryNotFoundException;
+import com.finpulse.category.exception.DuplicateCategoryException;
+import com.finpulse.category.exception.InvalidCategoryDataException;
 import com.finpulse.category.repository.ICategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,16 +31,15 @@ public class CategoryServiceImpl implements ICategoryService {
     @Override
     public Category createCategory(Long userId, CreateCategoryDto createCategoryDto) {
         if (userId == null) {
-            throw new IllegalArgumentException("User ID is required");
+            throw new InvalidCategoryDataException("User ID is required");
         }
 
         if (createCategoryDto == null || createCategoryDto.getCategoryName() == null) {
-            throw new IllegalArgumentException("Category name is required");
+            throw new InvalidCategoryDataException("Category name is required");
         }
 
-        // Check if category with the same name already exists for this user
         if (categoryRepository.existsByUserIdAndCategoryName(userId, createCategoryDto.getCategoryName())) {
-            throw new IllegalArgumentException("Category already exists for this user");
+            throw new DuplicateCategoryException("Category already exists for this user");
         }
 
         Category category = new Category();
@@ -49,7 +52,7 @@ public class CategoryServiceImpl implements ICategoryService {
     @Override
     public List<GetAllCategoriesByUserIdDto> getAllCategoriesByUserId(Long userId) {
         if (userId == null) {
-            throw new IllegalArgumentException("User ID is required");
+            throw new InvalidCategoryDataException("User ID is required");
         }
 
         List<Category> categories = categoryRepository.findByUserId(userId);
@@ -67,17 +70,17 @@ public class CategoryServiceImpl implements ICategoryService {
     @Override
     public GetAllCategoriesByUserIdDto getCategoryById(Long userId, Long categoryId) {
         if (userId == null) {
-            throw new IllegalArgumentException("User ID is required");
+            throw new InvalidCategoryDataException("User ID is required");
         }
 
         if (categoryId == null) {
-            throw new IllegalArgumentException("Category ID is required");
+            throw new InvalidCategoryDataException("Category ID is required");
         }
 
         Optional<Category> category = categoryRepository.findByUserIdAndCategoryId(userId, categoryId);
 
         if (category.isEmpty()) {
-            throw new IllegalArgumentException("Category not found for this user");
+            throw new CategoryNotFoundException("Category not found for this user");
         }
 
         Category cat = category.get();
@@ -87,5 +90,65 @@ public class CategoryServiceImpl implements ICategoryService {
                 cat.getCreatedAt(),
                 cat.getUpdatedAt()
         );
+    }
+
+    @Override
+    public Category updateCategory(Long userId, Long categoryId, UpdateCategoryDto updateCategoryDto) {
+        if (userId == null) {
+            throw new InvalidCategoryDataException("User ID is required");
+        }
+
+        if (categoryId == null) {
+            throw new InvalidCategoryDataException("Category ID is required");
+        }
+
+        if (updateCategoryDto == null || updateCategoryDto.getCategoryName() == null) {
+            throw new InvalidCategoryDataException("Category name is required");
+        }
+
+        Optional<Category> category = categoryRepository.findByUserIdAndCategoryId(userId, categoryId);
+
+        if (category.isEmpty()) {
+            throw new CategoryNotFoundException("Category not found for this user");
+        }
+
+        Category existingCategory = category.get();
+        String newCategoryName = updateCategoryDto.getCategoryName();
+
+        if (!existingCategory.getCategoryName().equals(newCategoryName) &&
+            categoryRepository.existsByUserIdAndCategoryName(userId, newCategoryName)) {
+            throw new DuplicateCategoryException("Category with this name already exists for this user");
+        }
+
+        existingCategory.setCategoryName(newCategoryName);
+        return categoryRepository.save(existingCategory);
+    }
+
+    @Override
+    public void deleteCategory(Long userId, Long categoryId) {
+        if (userId == null) {
+            throw new InvalidCategoryDataException("User ID is required");
+        }
+
+        if (categoryId == null) {
+            throw new InvalidCategoryDataException("Category ID is required");
+        }
+
+        Optional<Category> category = categoryRepository.findByUserIdAndCategoryId(userId, categoryId);
+
+        if (category.isEmpty()) {
+            throw new CategoryNotFoundException("Category not found for this user");
+        }
+
+        categoryRepository.deleteById(categoryId);
+    }
+
+    @Override
+    public void deleteAllCategoriesByUserId(Long userId) {
+        if (userId == null) {
+            throw new InvalidCategoryDataException("User ID is required");
+        }
+
+        categoryRepository.deleteByUserId(userId);
     }
 }
