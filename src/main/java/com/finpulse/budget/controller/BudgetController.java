@@ -48,7 +48,7 @@ public class BudgetController {
      * @param authorizationHeader the JWT token from Authorization header
      * @return ResponseEntity with created budget on success
      */
-    @PostMapping
+    @PostMapping("/createNewBudget")
     public ResponseEntity<?> createBudget(
             @Valid @RequestBody CreateBudgetDto createBudgetDto,
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
@@ -63,7 +63,7 @@ public class BudgetController {
      * @param authorizationHeader the JWT token from Authorization header
      * @return ResponseEntity with list of budget DTOs on success
      */
-    @GetMapping
+    @GetMapping("/getAllBudgets")
     public ResponseEntity<?> getAllBudgets(
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
@@ -78,7 +78,7 @@ public class BudgetController {
      * @param authorizationHeader the JWT token from Authorization header
      * @return ResponseEntity with budget DTO on success
      */
-    @GetMapping("/{budgetId}")
+    @GetMapping("/getById/{budgetId}")
     public ResponseEntity<?> getBudgetById(
             @PathVariable Long budgetId,
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
