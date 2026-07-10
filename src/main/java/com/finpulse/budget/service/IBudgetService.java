@@ -20,6 +20,8 @@ public interface IBudgetService {
     
     List<GetBudgetDto> getBudgetsByMonthAndYear(Long userId, Integer budgetMonth, Integer budgetYear);
     
+    List<GetBudgetDto> getBudgetsByMonthOrYear(Long userId, Integer budgetMonth, Integer budgetYear);
+    
     Budget updateBudget(Long userId, Long budgetId, UpdateBudgetDto updateBudgetDto);
     
     void deleteBudget(Long userId, Long budgetId);

@@ -106,6 +106,25 @@ public class BudgetController {
     }
 
     /**
+     * Get budgets filtered by month and/or year for the authenticated user.
+     * At least one of month or year must be provided.
+     *
+     * @param budgetMonth optional budget month (1-12)
+     * @param budgetYear optional budget year
+     * @param authorizationHeader the JWT token from Authorization header
+     * @return ResponseEntity with list of budget DTOs on success
+     */
+    @GetMapping("/filter")
+    public ResponseEntity<?> getBudgetsByMonthOrYear(
+            @RequestParam(value = "month", required = false) Integer budgetMonth,
+            @RequestParam(value = "year", required = false) Integer budgetYear,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
+        Long userId = extractUserIdFromToken(authorizationHeader);
+        List<GetBudgetDto> budgets = budgetService.getBudgetsByMonthOrYear(userId, budgetMonth, budgetYear);
+        return ResponseEntity.status(HttpStatus.OK).body(budgets);
+    }
+
+    /**
      * Update an existing budget for the authenticated user.
      *
      * @param budgetId the budget ID to update

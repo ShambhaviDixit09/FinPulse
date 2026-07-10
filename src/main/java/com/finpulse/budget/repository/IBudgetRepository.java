@@ -25,5 +25,9 @@ public interface IBudgetRepository extends JpaRepository<Budget, Long> {
     
     List<Budget> findByUserIdAndBudgetMonthAndBudgetYear(Long userId, Integer budgetMonth, Integer budgetYear);
     
+    List<Budget> findByUserIdAndBudgetMonth(Long userId, Integer budgetMonth);
+    
+    List<Budget> findByUserIdAndBudgetYear(Long userId, Integer budgetYear);
+    
     void deleteByUserId(Long userId);
 }

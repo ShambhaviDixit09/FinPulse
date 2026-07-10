@@ -119,6 +119,37 @@ public class BudgetServiceImpl implements IBudgetService {
     }
 
     @Override
+    public List<GetBudgetDto> getBudgetsByMonthOrYear(Long userId, Integer budgetMonth, Integer budgetYear) {
+        if (userId == null) {
+            throw new InvalidBudgetDataException("User ID is required");
+        }
+
+        if (budgetMonth == null && budgetYear == null) {
+            throw new InvalidBudgetDataException("At least one of budget month or budget year is required");
+        }
+
+        List<Budget> budgets;
+
+        if (budgetMonth != null && budgetYear != null) {
+            if (budgetMonth < 1 || budgetMonth > 12) {
+                throw new InvalidBudgetDataException("Budget month must be between 1 and 12");
+            }
+            budgets = budgetRepository.findByUserIdAndBudgetMonthAndBudgetYear(userId, budgetMonth, budgetYear);
+        } else if (budgetMonth != null) {
+            if (budgetMonth < 1 || budgetMonth > 12) {
+                throw new InvalidBudgetDataException("Budget month must be between 1 and 12");
+            }
+            budgets = budgetRepository.findByUserIdAndBudgetMonth(userId, budgetMonth);
+        } else {
+            budgets = budgetRepository.findByUserIdAndBudgetYear(userId, budgetYear);
+        }
+
+        return budgets.stream()
+                .map(this::convertToGetBudgetDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Budget updateBudget(Long userId, Long budgetId, UpdateBudgetDto updateBudgetDto) {
         if (userId == null) {
             throw new InvalidBudgetDataException("User ID is required");
