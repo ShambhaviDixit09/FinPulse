@@ -1,5 +1,6 @@
 package com.finpulse.analytics.controller;
 
+import com.finpulse.analytics.dto.ExpenseDistributionDto;
 import com.finpulse.analytics.dto.MonthlyFinancialOverviewDto;
 import com.finpulse.analytics.service.IAnalyticsService;
 import com.finpulse.security.JwtUtil;
@@ -7,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * REST Controller for analytics endpoints.
@@ -50,6 +53,16 @@ public class AnalyticsController {
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
         MonthlyFinancialOverviewDto overview = analyticsService.getMonthlyFinancialOverview(userId, month, year);
+        return ResponseEntity.status(HttpStatus.OK).body(overview);
+    }
+
+    @GetMapping("/expense-distribution")
+    public ResponseEntity<?> getExpenseDistributionByCategory(
+            @RequestParam(value = "month") Integer month,
+            @RequestParam(value = "year") Integer year,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
+        Long userId = extractUserIdFromToken(authorizationHeader);
+        List<ExpenseDistributionDto> overview = analyticsService.getExpenseDistributionByCategory(userId, month, year);
         return ResponseEntity.status(HttpStatus.OK).body(overview);
     }
 }
