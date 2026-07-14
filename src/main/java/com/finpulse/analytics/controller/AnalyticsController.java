@@ -1,5 +1,6 @@
 package com.finpulse.analytics.controller;
 
+import com.finpulse.analytics.dto.BudgetVsActualSpendingDto;
 import com.finpulse.analytics.dto.ExpenseDistributionDto;
 import com.finpulse.analytics.dto.MonthlyFinancialOverviewDto;
 import com.finpulse.analytics.service.IAnalyticsService;
@@ -63,6 +64,16 @@ public class AnalyticsController {
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
         List<ExpenseDistributionDto> overview = analyticsService.getExpenseDistributionByCategory(userId, month, year);
+        return ResponseEntity.status(HttpStatus.OK).body(overview);
+    }
+
+    @GetMapping("/budget-vs-actual-spending")
+    public ResponseEntity<?> getBudgetVsActualSpendingByCategory(
+            @RequestParam(value = "month") Integer month,
+            @RequestParam(value = "year") Integer year,
+            @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
+        Long userId = extractUserIdFromToken(authorizationHeader);
+        List<BudgetVsActualSpendingDto> overview = analyticsService.getBudgetVsActualSpendingByCategory(userId, month, year);
         return ResponseEntity.status(HttpStatus.OK).body(overview);
     }
 }

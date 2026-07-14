@@ -1,5 +1,6 @@
 package com.finpulse.analytics.service;
 
+import com.finpulse.analytics.dto.BudgetVsActualSpendingDto;
 import com.finpulse.analytics.dto.ExpenseDistributionDto;
 import com.finpulse.analytics.dto.MonthlyFinancialOverviewDto;
 import com.finpulse.analytics.repository.IAnalyticsRepository;
@@ -64,5 +65,25 @@ public class AnalyticsServiceImpl implements IAnalyticsService {
         }
 
         return analyticsRepository.getExpenseDistributionByCategory(userId, month, year);
+    }
+
+    @Override
+    public List<BudgetVsActualSpendingDto> getBudgetVsActualSpendingByCategory(Long userId,
+                                                                            Integer month,
+                                                                            Integer year) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID is required");
+        }
+
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException("Month must be between 1 and 12");
+        }
+
+        if (year == null) {
+            throw new IllegalArgumentException("Year is required");
+        }
+
+        return analyticsRepository.getBudgetVsActualSpendingByCategory(userId, month, year);
     }
 }

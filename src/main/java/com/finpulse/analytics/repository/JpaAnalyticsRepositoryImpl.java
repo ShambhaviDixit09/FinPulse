@@ -1,5 +1,6 @@
 package com.finpulse.analytics.repository;
 
+import com.finpulse.analytics.dto.BudgetVsActualSpendingDto;
 import com.finpulse.analytics.dto.ExpenseDistributionDto;
 import com.finpulse.analytics.dto.MonthlyFinancialOverviewDto;
 import com.finpulse.budget.repository.IBudgetRepository;
@@ -107,6 +108,75 @@ public class JpaAnalyticsRepositoryImpl implements IAnalyticsRepository {
                 ))
                 .toList();
     }
+
+    @Override
+    public List<BudgetVsActualSpendingDto> getBudgetVsActualSpendingByCategory(Long userId, Integer month, Integer year) {
+        Query query = this.entityManager.createNativeQuery("""
+SELECT
+    c.category_id,
+    c.category_name,
+    COALESCE(b.total_budget, 0) AS total_budget,
+    COALESCE(e.total_expense, 0) AS total_expense,
+    COALESCE(b.total_budget, 0) - COALESCE(e.total_expense, 0) AS remaining,
+    CASE
+        WHEN COALESCE(b.total_budget, 0) = 0 THEN 'NO_BUDGET'
+        WHEN COALESCE(e.total_expense, 0) > COALESCE(b.total_budget, 0) THEN 'OVER_BUDGET'
+        WHEN COALESCE(e.total_expense, 0) = COALESCE(b.total_budget, 0) THEN 'ON_BUDGET'
+        ELSE 'UNDER_BUDGET'
+    END AS status
+FROM categories c
+LEFT JOIN (
+    SELECT
+        category_id,
+        SUM(amount) AS total_expense
+    FROM expenses
+    WHERE user_id = :userId
+      AND (:year IS NULL OR EXTRACT(YEAR FROM expense_date) = :year)
+      AND (:month IS NULL OR EXTRACT(MONTH FROM expense_date) = :month)
+    GROUP BY category_id
+) e
+ON c.category_id = e.category_id
+LEFT JOIN (
+    SELECT
+        category_id,
+        SUM(allocated_amount) AS total_budget
+    FROM budgets
+    WHERE user_id = :userId
+      AND (:year IS NULL OR budget_year = :year)
+      AND (:month IS NULL OR budget_month = :month)
+    GROUP BY category_id
+) b
+ON c.category_id = b.category_id
+WHERE e.category_id IS NOT NULL
+   OR b.category_id IS NOT NULL
+ORDER BY total_expense DESC
+""");
+
+        if(month != null && month <= 12 && month >= 1) {
+            query.setParameter("month", month);
+        } else {
+            query.setParameter("month", null);
+        }
+        if(year != null) {
+            query.setParameter("year", year);
+        } else {
+            query.setParameter("year", null);
+        }
+        query.setParameter("userId", userId);
+        List<Object[]> result = query.getResultList();
+
+        return result.stream()
+                .map(row -> new BudgetVsActualSpendingDto(
+                        ((Long) row[0]),
+                        (String) row[1],
+                        (BigDecimal) row[2],
+                        (BigDecimal) row[3],
+                        (BigDecimal) row[4],
+                        (String) row[5]
+                ))
+                .toList();
+    }
+
 
     private BigDecimal getTotalAllocatedBudget(Long userId, Integer month, Integer year) {
         return budgetRepository.findByUserIdAndBudgetMonthAndBudgetYear(userId, month, year)
