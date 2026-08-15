@@ -2,7 +2,7 @@ package com.finpulse.kafka;
 
 import com.finpulse.budget.entity.Budget;
 import com.finpulse.budget.service.BudgetSpendingService;
-import com.finpulse.common.constants.NotificationConstants;
+import com.finpulse.constants.NotificationConstants;
 import com.finpulse.expense.event.ExpenseCreatedEvent;
 import com.finpulse.notification.dto.CreateNotificationDto;
 import com.finpulse.notification.enums.NotificationType;
