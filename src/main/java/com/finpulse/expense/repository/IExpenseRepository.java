@@ -12,12 +12,12 @@ import java.util.Optional;
  */
 @Repository
 public interface IExpenseRepository extends JpaRepository<Expense, Long> {
-    
+
     List<Expense> findByUserId(Long userId);
-    
+
     Optional<Expense> findByUserIdAndExpenseId(Long userId, Long expenseId);
-    
+
     List<Expense> findByUserIdAndCategoryId(Long userId, Long categoryId);
-    
+
     void deleteByUserId(Long userId);
 }

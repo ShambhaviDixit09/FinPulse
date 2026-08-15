@@ -29,6 +29,28 @@ spring:
   flyway:
     enabled: false
 
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        linger.ms: 10
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: expense-notification-consumer-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      auto-commit-interval-ms: 1000
+      session-timeout-ms: 30000
+      properties:
+        spring.json.trusted.packages: "*"
+
 # Server Configuration
 server:
   port: 8080
@@ -39,4 +61,9 @@ server:
 jwt:
   secret: "change-this-secret-to-a-secure-value"
   expiration-seconds: 3600
+
+# Notification configuration
+notification:
+  budget-warning-threshold: 80
+  budget-exceeded-threshold: 100
 

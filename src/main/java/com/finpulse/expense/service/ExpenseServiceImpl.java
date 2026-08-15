@@ -1,11 +1,16 @@
 package com.finpulse.expense.service;
 
+import com.finpulse.category.repository.ICategoryRepository;
 import com.finpulse.expense.dto.CreateExpenseDto;
 import com.finpulse.expense.entity.Expense;
+import com.finpulse.expense.event.ExpenseCreatedEvent;
 import com.finpulse.expense.repository.IExpenseRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,13 +18,22 @@ import java.util.Optional;
  * Service implementation for expense operations.
  */
 @Service
+@Slf4j
 public class ExpenseServiceImpl implements IExpenseService {
 
     private final IExpenseRepository expenseRepository;
+    private final ICategoryRepository categoryRepository;
+    private final KafkaTemplate<String, ExpenseCreatedEvent> kafkaTemplate;
+
+    private static final String EXPENSE_CREATED_TOPIC = "FINPULSE-EXPENSE";
 
     @Autowired
-    public ExpenseServiceImpl(IExpenseRepository expenseRepository) {
+    public ExpenseServiceImpl(IExpenseRepository expenseRepository,
+                              ICategoryRepository categoryRepository,
+                              KafkaTemplate<String, ExpenseCreatedEvent> kafkaTemplate) {
         this.expenseRepository = expenseRepository;
+        this.categoryRepository = categoryRepository;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Override
@@ -48,7 +62,13 @@ public class ExpenseServiceImpl implements IExpenseService {
         expense.setSource(createExpenseDto.getSource() != null ? createExpenseDto.getSource() : "MANUAL");
         expense.setExpenseDate(createExpenseDto.getExpenseDate());
 
-        return expenseRepository.save(expense);
+        // Save expense
+        Expense savedExpense = expenseRepository.save(expense);
+
+        // Publish event to Kafka
+        publishExpenseCreatedEvent(savedExpense);
+
+        return savedExpense;
     }
 
     @Override
@@ -158,5 +178,38 @@ public class ExpenseServiceImpl implements IExpenseService {
         }
 
         expenseRepository.deleteByUserId(userId);
+    }
+
+    /**
+     * Publishes an ExpenseCreatedEvent to Kafka topic.
+     *
+     * @param expense the expense that was created
+     */
+    private void publishExpenseCreatedEvent(Expense expense) {
+        try {
+            // Fetch category name
+            String categoryName = categoryRepository.findById(expense.getCategoryId())
+                    .map(category -> category.getCategoryName())
+                    .orElse("Unknown Category");
+
+            // Create event
+            ExpenseCreatedEvent event = new ExpenseCreatedEvent();
+            event.setExpenseId(expense.getExpenseId());
+            event.setUserId(expense.getUserId());
+            event.setCategoryId(expense.getCategoryId());
+            event.setCategoryName(categoryName);
+            event.setAmount(expense.getAmount());
+            event.setDescription(expense.getDescription());
+            event.setSource(expense.getSource());
+            event.setExpenseDate(expense.getExpenseDate());
+            event.setCreatedAt(expense.getCreatedAt().toString());
+
+            // Publish to Kafka
+            kafkaTemplate.send(EXPENSE_CREATED_TOPIC, expense.getExpenseId().toString(), event);
+            log.info("ExpenseCreatedEvent published for expense ID: {}", expense.getExpenseId());
+        } catch (Exception e) {
+            log.error("Error publishing ExpenseCreatedEvent: {}", e.getMessage(), e);
+            // Don't throw exception to allow expense creation to complete
+        }
     }
 }

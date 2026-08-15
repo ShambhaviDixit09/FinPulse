@@ -116,7 +116,7 @@ public class ExpenseController {
             @Valid @RequestBody UpdateExpenseDto updateExpenseDto,
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
-        Expense updatedExpense = expenseService.updateExpense(userId, expenseId, 
+        Expense updatedExpense = expenseService.updateExpense(userId, expenseId,
                 new CreateExpenseDto(
                         updateExpenseDto.getCategoryId(),
                         updateExpenseDto.getAmount(),
@@ -140,7 +140,7 @@ public class ExpenseController {
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
         expenseService.deleteExpense(userId, expenseId);
-        
+
         Map<String, String> response = new HashMap<>();
         response.put("message", "Expense deleted successfully");
         return ResponseEntity.status(HttpStatus.OK).body(response);
@@ -157,7 +157,7 @@ public class ExpenseController {
             @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
         Long userId = extractUserIdFromToken(authorizationHeader);
         expenseService.deleteAllExpensesByUserId(userId);
-        
+
         Map<String, String> response = new HashMap<>();
         response.put("message", "All expenses deleted successfully");
         return ResponseEntity.status(HttpStatus.OK).body(response);
