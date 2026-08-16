@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local environment files (do not commit secrets)
+.env
+.env.*
+.env.local
+
